@@ -29,9 +29,10 @@ import {Specialty} from '../../specialties/specialty';
 import {FormBuilder, FormGroup, FormControl, Validators} from '@angular/forms';
 
 @Component({
-  selector: 'app-vet-edit',
-  templateUrl: './vet-edit.component.html',
-  styleUrls: ['./vet-edit.component.css']
+    selector: 'app-vet-edit',
+    templateUrl: './vet-edit.component.html',
+    styleUrls: ['./vet-edit.component.css'],
+    standalone: false
 })
 export class VetEditComponent implements OnInit {
   vetEditForm: FormGroup;
@@ -75,7 +76,7 @@ this.idCtrl = new FormControl(null);
   }
 
   ngOnInit() {
-    // we use SpecResolver and VetResolver (get data before init component)
+    // we use specResolver and vetResolver (get data before init component)
     this.specList = this.route.snapshot.data.specs;
     this.vet = this.route.snapshot.data.vet;
     this.vet.specialties = this.route.snapshot.data.vet.specialties;
@@ -83,12 +84,12 @@ this.idCtrl = new FormControl(null);
   }
 
   onSubmit(vet: Vet) {
-    this.vetService.updateVet(vet.id.toString(), vet).subscribe(
-      res => {
+    this.vetService.updateVet(vet.id.toString(), vet).subscribe({
+      next: res => {
         console.log('update success');
         this.gotoVetList();
       },
-      error => this.errorMessage = error as any);
+      error: error => this.errorMessage = error as any});
 
   }
 

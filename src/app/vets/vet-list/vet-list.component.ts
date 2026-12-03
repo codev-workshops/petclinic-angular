@@ -27,9 +27,10 @@ import {Router} from '@angular/router';
 import { finalize } from 'rxjs/operators';
 
 @Component({
-  selector: 'app-vet-list',
-  templateUrl: './vet-list.component.html',
-  styleUrls: ['./vet-list.component.css']
+    selector: 'app-vet-list',
+    templateUrl: './vet-list.component.html',
+    styleUrls: ['./vet-list.component.css'],
+    standalone: false
 })
 export class VetListComponent implements OnInit {
   vets: Vet[];
@@ -46,18 +47,18 @@ export class VetListComponent implements OnInit {
       finalize(() => {
         this.isVetDataReceived = true;
       })
-    ).subscribe(
-      vets => this.vets = vets,
-      error => this.errorMessage = error as any);
+    ).subscribe({
+      next: vets => this.vets = vets,
+      error: error => this.errorMessage = error as any});
   }
 
   deleteVet(vet: Vet) {
-    this.vetService.deleteVet(vet.id.toString()).subscribe(
-      response => {
+    this.vetService.deleteVet(vet.id.toString()).subscribe({
+      next: response => {
         this.responseStatus = response;
         this.vets = this.vets.filter(currentItem => !(currentItem.id === vet.id));
       },
-      error => this.errorMessage = error as any);
+      error: error => this.errorMessage = error as any});
   }
 
   gotoHome() {

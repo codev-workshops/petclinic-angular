@@ -27,9 +27,10 @@ import {Owner} from '../owner';
 
 
 @Component({
-  selector: 'app-owner-detail',
-  templateUrl: './owner-detail.component.html',
-  styleUrls: ['./owner-detail.component.css']
+    selector: 'app-owner-detail',
+    templateUrl: './owner-detail.component.html',
+    styleUrls: ['./owner-detail.component.css'],
+    standalone: false
 })
 export class OwnerDetailComponent implements OnInit {
   errorMessage: string;
@@ -41,9 +42,9 @@ export class OwnerDetailComponent implements OnInit {
 
   ngOnInit() {
     const ownerId = this.route.snapshot.params.id;
-    this.ownerService.getOwnerById(ownerId).subscribe(
-      owner => this.owner = owner,
-      error => this.errorMessage = error as any);
+    this.ownerService.getOwnerById(ownerId).subscribe({
+      next: owner => this.owner = owner,
+      error: error => this.errorMessage = error as any});
   }
 
   gotoOwnersList() {
