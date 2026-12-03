@@ -34,7 +34,7 @@ if npm version > 5.0 delete package-lock.json file  ( bug in npm 5.0 - this file
 npm install
 ````
 
-Now project use Angular CLI v.8.0.3 and Angular v.8.0.1
+Now project uses Angular CLI v21 and Angular v21 (Node.js 20.19+, 22.12+ or 24+ required, see [.nvmrc](.nvmrc)).
 You can see current dependencies in [package.json](package.json) file.
 
 ## Development server
@@ -164,8 +164,7 @@ Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.
 
 ## Running end-to-end tests
 
-Run `ng e2e` to execute the end-to-end tests via [Protractor](http://www.protractortest.org/).
-Before running the tests make sure you are serving the app via `ng serve`.
+Protractor has been removed (it is deprecated and no longer supported by Angular CLI). No end-to-end test runner is currently configured.
 
 ## Further help
 
