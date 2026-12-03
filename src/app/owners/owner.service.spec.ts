@@ -25,7 +25,7 @@
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 // Other imports
 import { TestBed } from '@angular/core/testing';
-import { HttpClient, HttpErrorResponse, HttpResponse, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpResponse, provideHttpClient } from '@angular/common/http';
 
 import { HttpErrorHandler } from '../error.service';
 
@@ -41,9 +41,8 @@ describe('OwnerService', () => {
   let httpClientSpy: { get: jasmine.Spy };
   beforeEach(() => {
     TestBed.configureTestingModule({
-    imports: [],
-    providers: [OwnerService, HttpErrorHandler, provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
-});
+      providers: [OwnerService, HttpErrorHandler, provideHttpClient(), provideHttpClientTesting()]
+    });
 
     httpTestingController = TestBed.inject(HttpTestingController);
     ownerService = TestBed.inject(OwnerService);
@@ -69,14 +68,14 @@ describe('OwnerService', () => {
   it('should return expected owners (called once)', () => {
     ownerService
       .getOwners()
-      .subscribe(
-        (owners) =>
+      .subscribe({
+        next: (owners) =>
           expect(owners).toEqual(
             expectedOwners,
             'should return expected owners'
           ),
-        fail
-      );
+        error: fail
+      });
 
     // OwnerService should have made one request to GET owners from expected URL
     const req = httpTestingController.expectOne(ownerService.entityUrl);
@@ -112,10 +111,10 @@ describe('OwnerService', () => {
 
     ownerService
       .addOwner(owner)
-      .subscribe(
-        (data) => expect(data).toEqual(owner, 'should return new owner'),
-        fail
-      );
+      .subscribe({
+        next: (data) => expect(data).toEqual(owner, 'should return new owner'),
+        error: fail
+      });
 
     const req = httpTestingController.expectOne(ownerService.entityUrl);
     expect(req.request.method).toEqual('POST');
@@ -143,7 +142,7 @@ describe('OwnerService', () => {
 
     ownerService
       .updateOwner(owner.id.toString(), owner)
-      .subscribe((data) => expect(data).toEqual(owner, 'updated owner'), fail);
+      .subscribe({next: (data) => expect(data).toEqual(owner, 'updated owner'), error: fail});
 
     const req = httpTestingController.expectOne(ownerService.entityUrl + '/'+owner.id);
     expect(req.request.method).toEqual('PUT');

@@ -29,9 +29,8 @@ import {VisitService} from './visit.service';
 import {VisitAddComponent} from './visit-add/visit-add.component';
 import {FormsModule} from '@angular/forms';
 import {PetsRoutingModule} from '../pets/pets-routing.module';
-import {MatMomentDateModule, MomentDateAdapter} from '@angular/material-moment-adapter';
+import {provideMomentDateAdapter} from '@angular/material-moment-adapter';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import {DateAdapter, MAT_DATE_FORMATS, MAT_DATE_LOCALE} from '@angular/material/core';
 
 export const MY_DATE_FORMATS = {
   parse: {
@@ -50,7 +49,6 @@ export const MY_DATE_FORMATS = {
     CommonModule,
     FormsModule,
     MatDatepickerModule,
-    MatMomentDateModule,
     VisitsRoutingModule,
     PetsRoutingModule
   ],
@@ -66,8 +64,7 @@ export const MY_DATE_FORMATS = {
   ],
   providers: [
     VisitService,
-    {provide: DateAdapter, useClass: MomentDateAdapter, deps: [MAT_DATE_LOCALE]},
-    {provide: MAT_DATE_FORMATS, useValue: MY_DATE_FORMATS}
+    provideMomentDateAdapter(MY_DATE_FORMATS)
   ]
 })
 export class VisitsModule {

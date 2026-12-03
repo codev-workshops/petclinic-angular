@@ -30,9 +30,8 @@ import {PetEditComponent} from './pet-edit/pet-edit.component';
 import {FormsModule} from '@angular/forms';
 import {PetAddComponent} from './pet-add/pet-add.component';
 
-import {MatMomentDateModule, MomentDateAdapter} from '@angular/material-moment-adapter';
+import {provideMomentDateAdapter} from '@angular/material-moment-adapter';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import {DateAdapter, MAT_DATE_FORMATS, MAT_DATE_LOCALE} from '@angular/material/core';
 
 export const MY_DATE_FORMATS = {
   parse: {
@@ -52,7 +51,6 @@ export const MY_DATE_FORMATS = {
     CommonModule,
     FormsModule,
     MatDatepickerModule,
-    MatMomentDateModule,
     PetsRoutingModule,
     VisitsModule
   ],
@@ -68,8 +66,7 @@ export const MY_DATE_FORMATS = {
   ],
   providers: [
     PetService,
-    {provide: DateAdapter, useClass: MomentDateAdapter, deps: [MAT_DATE_LOCALE]},
-    {provide: MAT_DATE_FORMATS, useValue: MY_DATE_FORMATS}
+    provideMomentDateAdapter(MY_DATE_FORMATS)
   ]
 })
 export class PetsModule {
