@@ -24,19 +24,40 @@
 
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import {CUSTOM_ELEMENTS_SCHEMA} from '@angular/core';
+import {ActivatedRoute, Router} from '@angular/router';
+import {of} from 'rxjs';
 
 import {VetEditComponent} from './vet-edit.component';
-import {FormsModule} from '@angular/forms';
+import {FormsModule, ReactiveFormsModule} from '@angular/forms';
+import {MatSelectModule} from '@angular/material/select';
+import {NoopAnimationsModule} from '@angular/platform-browser/animations';
+import {SpecialtyService} from '../../specialties/specialty.service';
+import {VetService} from '../vet.service';
+import {Specialty} from '../../specialties/specialty';
+import {Vet} from '../vet';
 
 describe('VetEditComponent', () => {
   let component: VetEditComponent;
   let fixture: ComponentFixture<VetEditComponent>;
+  const specs: Specialty[] = [{id: 1, name: 'radiology'}, {id: 2, name: 'surgery'}];
+  const vet: Vet = {id: 3, firstName: 'Linda', lastName: 'Douglas', specialties: [specs[1]]};
+  let vetService: jasmine.SpyObj<VetService>;
+  let router: jasmine.SpyObj<Router>;
 
   beforeEach(waitForAsync(() => {
+    vetService = jasmine.createSpyObj<VetService>('VetService', ['updateVet']);
+    router = jasmine.createSpyObj<Router>('Router', ['navigate']);
+
     TestBed.configureTestingModule({
       declarations: [VetEditComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      imports: [FormsModule]
+      imports: [FormsModule, ReactiveFormsModule, MatSelectModule, NoopAnimationsModule],
+      providers: [
+        {provide: SpecialtyService, useValue: {}},
+        {provide: VetService, useValue: vetService},
+        {provide: Router, useValue: router},
+        {provide: ActivatedRoute, useValue: {snapshot: {data: {vet: {...vet}, specs}}}}
+      ]
     })
       .compileComponents();
   }));
@@ -46,8 +67,21 @@ describe('VetEditComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
-// TODO complete test
-  // it('should create', () => {
-  //   expect(component).toBeTruthy();
-  // });
+
+  it('should create and populate the form from resolved data', () => {
+    expect(component).toBeTruthy();
+    expect(component.specList).toEqual(specs);
+    expect(component.vetEditForm.value).toEqual({
+      id: 3, firstName: 'Linda', lastName: 'Douglas', specialties: [specs[1]]
+    });
+  });
+
+  it('should update vet and navigate to vet list', () => {
+    vetService.updateVet.and.returnValue(of(null));
+
+    component.onSubmit(vet);
+
+    expect(vetService.updateVet).toHaveBeenCalledWith('3', vet);
+    expect(router.navigate).toHaveBeenCalledWith(['/vets']);
+  });
 });

@@ -24,19 +24,38 @@
 
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import {CUSTOM_ELEMENTS_SCHEMA} from '@angular/core';
+import {Router} from '@angular/router';
+import {of} from 'rxjs';
 
 import {VetAddComponent} from './vet-add.component';
 import {FormsModule} from '@angular/forms';
+import {SpecialtyService} from '../../specialties/specialty.service';
+import {VetService} from '../vet.service';
+import {Specialty} from '../../specialties/specialty';
+import {Vet} from '../vet';
 
 describe('VetAddComponent', () => {
   let component: VetAddComponent;
   let fixture: ComponentFixture<VetAddComponent>;
+  const specialties: Specialty[] = [{id: 1, name: 'radiology'}];
+  let vetService: jasmine.SpyObj<VetService>;
+  let router: jasmine.SpyObj<Router>;
 
   beforeEach(waitForAsync(() => {
+    const specialtyService = jasmine.createSpyObj<SpecialtyService>('SpecialtyService', ['getSpecialties']);
+    specialtyService.getSpecialties.and.returnValue(of(specialties));
+    vetService = jasmine.createSpyObj<VetService>('VetService', ['addVet']);
+    router = jasmine.createSpyObj<Router>('Router', ['navigate']);
+
     TestBed.configureTestingModule({
       declarations: [VetAddComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      imports: [FormsModule]
+      imports: [FormsModule],
+      providers: [
+        {provide: SpecialtyService, useValue: specialtyService},
+        {provide: VetService, useValue: vetService},
+        {provide: Router, useValue: router}
+      ]
     })
       .compileComponents();
   }));
@@ -46,8 +65,20 @@ describe('VetAddComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
-// TODO complete test
-//   it('should create', () => {
-//     expect(component).toBeTruthy();
-//   });
+
+  it('should create and load specialties', () => {
+    expect(component).toBeTruthy();
+    expect(component.specialtiesList).toEqual(specialties);
+  });
+
+  it('should add vet and navigate to vet list', () => {
+    const vet = {firstName: 'James', lastName: 'Carter'} as Vet;
+    vetService.addVet.and.returnValue(of({...vet, id: 7, specialties: []}));
+    component.selectedSpecialty = specialties[0];
+
+    component.onSubmit(vet);
+
+    expect(vetService.addVet).toHaveBeenCalledWith(jasmine.objectContaining({specialties: [specialties[0]]}));
+    expect(router.navigate).toHaveBeenCalledWith(['/vets']);
+  });
 });
