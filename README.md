@@ -164,8 +164,18 @@ Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.
 
 ## Running end-to-end tests
 
-Run `ng e2e` to execute the end-to-end tests via [Protractor](http://www.protractortest.org/).
-Before running the tests make sure you are serving the app via `ng serve`.
+End-to-end tests use [Playwright](https://playwright.dev) and run against a live
+[spring-petclinic-rest](https://github.com/spring-petclinic/spring-petclinic-rest) backend at
+`http://localhost:9966/petclinic/api/`:
+
+```
+docker run -d -p 9966:9966 springcommunity/spring-petclinic-rest
+npx playwright install chromium   # first run only
+npm run e2e
+```
+
+Playwright starts `ng serve` on port 4200 automatically (or reuses one already running).
+Set `E2E_BASE_URL` to test an already-deployed frontend and `E2E_API_URL` to point at a different backend.
 
 ## Further help
 

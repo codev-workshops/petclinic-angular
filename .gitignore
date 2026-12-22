@@ -34,9 +34,10 @@ npm-debug.log
 testem.log
 /typings
 
-# e2e
-/e2e/*.js
-/e2e/*.map
+# e2e (Playwright)
+/test-results
+/playwright-report
+/playwright/.cache
 
 # System Files
 .DS_Store
