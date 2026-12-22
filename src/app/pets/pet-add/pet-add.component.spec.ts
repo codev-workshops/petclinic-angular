@@ -34,7 +34,7 @@ import {Observable, of} from 'rxjs';
 import {Pet} from '../pet';
 import {OwnerService} from '../../owners/owner.service';
 import {PetTypeService} from '../../pettypes/pettype.service';
-import {MatMomentDateModule} from '@angular/material-moment-adapter';
+import {MatNativeDateModule} from '@angular/material/core';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import {Owner} from '../../owners/owner';
 import {PetType} from '../../pettypes/pettype';
@@ -69,7 +69,7 @@ describe('PetAddComponent', () => {
     TestBed.configureTestingModule({
       declarations: [PetAddComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      imports: [FormsModule, MatDatepickerModule, MatMomentDateModule],
+      imports: [FormsModule, MatDatepickerModule, MatNativeDateModule],
       providers: [
         {provide: PetService, useClass: PetServiceStub},
         {provide: OwnerService, useClass: OwnerServiceStub},

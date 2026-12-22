@@ -35,7 +35,7 @@ import {ActivatedRouteStub, RouterStub} from '../../testing/router-stubs';
 import {Pet} from '../pet';
 import {Observable, of} from 'rxjs';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import {MatMomentDateModule} from '@angular/material-moment-adapter';
+import {MatNativeDateModule} from '@angular/material/core';
 import {PetType} from '../../pettypes/pettype';
 import Spy = jasmine.Spy;
 
@@ -69,7 +69,7 @@ describe('PetEditComponent', () => {
     TestBed.configureTestingModule({
       declarations: [PetEditComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      imports: [FormsModule, MatDatepickerModule, MatMomentDateModule],
+      imports: [FormsModule, MatDatepickerModule, MatNativeDateModule],
       providers: [
         {provide: PetService, useClass: PetServiceStub},
         {provide: OwnerService, useClass: OwnerServiceStub},

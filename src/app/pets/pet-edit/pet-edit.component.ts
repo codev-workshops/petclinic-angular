@@ -29,7 +29,7 @@ import {Owner} from '../../owners/owner';
 import {PetType} from '../../pettypes/pettype';
 import {PetTypeService} from '../../pettypes/pettype.service';
 
-import * as moment from 'moment';
+import {formatDate} from '@angular/common';
 import {OwnerService} from '../../owners/owner.service';
 
 @Component({
@@ -79,7 +79,7 @@ export class PetEditComponent implements OnInit {
     pet.type = this.currentType;
     const that = this;
     // format output from datepicker to short string yyyy-mm-dd format (rfc3339)
-    pet.birthDate = moment(pet.birthDate).format('YYYY-MM-DD');
+    pet.birthDate = formatDate(pet.birthDate, 'yyyy-MM-dd', 'en-US');
 
     this.petService.updatePet(pet.id.toString(), pet).subscribe(
       res => this.gotoOwnerDetail(this.currentOwner),

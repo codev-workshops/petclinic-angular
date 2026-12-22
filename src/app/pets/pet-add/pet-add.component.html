@@ -21,13 +21,13 @@
       <h2>
         Add Pet
       </h2>
-      <form class="form-horizontal" (ngSubmit)="onSubmit(petForm.value)" #petForm="ngForm">
-        <div class="form-group" hidden="true">
+      <form (ngSubmit)="onSubmit(petForm.value)" #petForm="ngForm">
+        <div class="row mb-3" hidden="true">
           <input type="text" hidden="true" class="form-control" id="id" [(ngModel)]="pet.id" name="id"/>
           <input type="text" hidden="true" class="form-control" id="owner" [(ngModel)]="pet.owner" name="owner"/>
         </div>
-        <div class="form-group">
-          <label for="owner" class="col-sm-2 control-label">Owner</label>
+        <div class="row mb-3">
+          <label for="owner" class="col-sm-2 col-form-label">Owner</label>
           <div class="col-sm-10">
             <input id="owner_name" name="owner_name" class="form-control" type="text"
                    value="{{ currentOwner.firstName }} {{ currentOwner.lastName }}" readonly/>
@@ -35,60 +35,53 @@
         </div>
         <br/>
   
-        <div class="form-group has-feedback" [class.has-success]="name.dirty && name.valid"
-             [class.has-error]="name.dirty && !name.valid">
-          <label for="name" class="col-sm-2 control-label">Name</label>
+        <div class="row mb-3">
+          <label for="name" class="col-sm-2 col-form-label">Name</label>
           <div class="col-sm-10">
-            <input id="name" name="name" minlength="1" maxlength="30"  pattern="^[A-Za-z0-9].{0,29}$" required class="form-control" type="text" [(ngModel)]="pet.name"
+            <input [class.is-valid]="name.dirty && name.valid" [class.is-invalid]="name.dirty && !name.valid" id="name" name="name" minlength="1" maxlength="30"  pattern="^[A-Za-z0-9].{0,29}$" required class="form-control" type="text" [(ngModel)]="pet.name"
                    #name="ngModel"/>
-            <span class="glyphicon form-control-feedback" [class.glyphicon-ok]="name.valid"
-                  [class.glyphicon-remove]="!name.valid" aria-hidden="true"></span>
-            <span class="help-block" *ngIf="name.dirty && name.hasError('required')">Name is required</span>
-            <span class="help-block" *ngIf="name.dirty && name.hasError('minlength')">Name must be at least 1 character long</span>
-            <span class="help-block" *ngIf="name.dirty && name.hasError('maxlength')">Name may be at most 30 character long</span>
-            <span class="help-block" *ngIf="name.dirty && name.hasError('pattern')">Name must begin with a letter</span>
+            <span class="invalid-feedback d-block" *ngIf="name.dirty && name.hasError('required')">Name is required</span>
+            <span class="invalid-feedback d-block" *ngIf="name.dirty && name.hasError('minlength')">Name must be at least 1 character long</span>
+            <span class="invalid-feedback d-block" *ngIf="name.dirty && name.hasError('maxlength')">Name may be at most 30 character long</span>
+            <span class="invalid-feedback d-block" *ngIf="name.dirty && name.hasError('pattern')">Name must begin with a letter</span>
           </div>
         </div>
   
-        <div class="form-group  has-feedback" [class.has-success]="birthDate.dirty && birthDate.valid"
-             [class.has-error]="birthDate.dirty && !birthDate.valid">
-          <label class="col-sm-2 control-label">Birth Date</label>
+        <div class="row mb-3">
+          <label class="col-sm-2 col-form-label">Birth Date</label>
           <div class="col-sm-10">
-            <input matInput [matDatepicker]="birthDateDatepicker" required [ngModel]="pet.birthDate | date:'yyyy-MM-dd'"
+            <div class="input-group">
+              <input [class.is-valid]="birthDate.dirty && birthDate.valid" [class.is-invalid]="birthDate.dirty && !birthDate.valid" matInput class="form-control" [matDatepicker]="birthDateDatepicker" required [ngModel]="pet.birthDate | date:'yyyy-MM-dd'"
                    name="birthDate" #birthDate="ngModel">
-            <mat-datepicker-toggle matSuffix [for]="birthDateDatepicker"></mat-datepicker-toggle>
+              <span class="input-group-text p-0"><mat-datepicker-toggle matSuffix [for]="birthDateDatepicker"></mat-datepicker-toggle></span>
+            </div>
             <mat-datepicker #birthDateDatepicker></mat-datepicker>
-            <span class="glyphicon form-control-feedback" [class.glyphicon-ok]="birthDate.valid"
-                  [class.glyphicon-remove]="!birthDate.valid" aria-hidden="true"></span>
-            <span class="help-block"
+            <span class="invalid-feedback d-block"
                   *ngIf="birthDate.dirty && birthDate.hasError('required')">BirthDate is required</span>
   
           </div>
         </div>
-        <div class="control-group">
-          <div class="form-group has-feedback" [class.has-success]="type.dirty && type.valid"
-               [class.has-error]="type.dirty && !type.valid">
-            <label for="type" class="col-sm-2 control-label">Type </label>
+        <div>
+          <div class="row mb-3">
+            <label for="type" class="col-sm-2 col-form-label">Type </label>
             <div class="col-sm-10">
-              <select id="type" name="type" class="form-control" required [(ngModel)]="pet.type" #type="ngModel">
+              <select [class.is-valid]="type.dirty && type.valid" [class.is-invalid]="type.dirty && !type.valid" id="type" name="type" class="form-select" required [(ngModel)]="pet.type" #type="ngModel">
                 <option *ngFor="let type of petTypes"
                         [ngValue]="type">{{ type.name }}
                 </option>
               </select>
-              <span class="glyphicon form-control-feedback" [class.glyphicon-ok]="type.valid"
-                    [class.glyphicon-remove]="!type.valid" aria-hidden="true"></span>
   
-              <span class="help-block"
+              <span class="invalid-feedback d-block"
                     *ngIf="type.dirty && type.hasError('required')">pettype is required</span>
   
             </div>
           </div>
         </div>
-        <div class="form-group">
-          <div class="col-sm-offset-2 col-sm-10">
+        <div class="row mb-3">
+          <div class="offset-sm-2 col-sm-10">
             <br/>
-            <button class="btn btn-default" type="button" (click)="gotoOwnerDetail()">< Back</button>
-            <button class="btn btn-default" type="submit"  [disabled]="!petForm.valid">Save Pet</button>
+            <button class="btn btn-primary" type="button" (click)="gotoOwnerDetail()">< Back</button>
+            <button class="btn btn-primary" type="submit"  [disabled]="!petForm.valid">Save Pet</button>
           </div>
         </div>
       </form>

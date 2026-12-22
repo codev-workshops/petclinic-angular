@@ -29,28 +29,17 @@ import {VisitService} from './visit.service';
 import {VisitAddComponent} from './visit-add/visit-add.component';
 import {FormsModule} from '@angular/forms';
 import {PetsRoutingModule} from '../pets/pets-routing.module';
-import {MatMomentDateModule, MomentDateAdapter} from '@angular/material-moment-adapter';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import {DateAdapter, MAT_DATE_FORMATS, MAT_DATE_LOCALE} from '@angular/material/core';
+import {DateAdapter, MAT_DATE_FORMATS, MatNativeDateModule} from '@angular/material/core';
+import {PETCLINIC_DATE_FORMATS, PetclinicDateAdapter} from '../petclinic-date-adapter';
 
-export const MY_DATE_FORMATS = {
-  parse: {
-    dateInput: 'YYYY/MM/DD',
-  },
-  display: {
-    dateInput: 'YYYY/MM/DD',
-    monthYearLabel: 'MM YYYY',
-    dateA11yLabel: 'YYYY/MM/DD',
-    monthYearA11yLabel: 'MM YYYY',
-  },
-};
 
 @NgModule({
   imports: [
     CommonModule,
     FormsModule,
     MatDatepickerModule,
-    MatMomentDateModule,
+    MatNativeDateModule,
     VisitsRoutingModule,
     PetsRoutingModule
   ],
@@ -66,8 +55,8 @@ export const MY_DATE_FORMATS = {
   ],
   providers: [
     VisitService,
-    {provide: DateAdapter, useClass: MomentDateAdapter, deps: [MAT_DATE_LOCALE]},
-    {provide: MAT_DATE_FORMATS, useValue: MY_DATE_FORMATS}
+    {provide: DateAdapter, useClass: PetclinicDateAdapter},
+    {provide: MAT_DATE_FORMATS, useValue: PETCLINIC_DATE_FORMATS}
   ]
 })
 export class VisitsModule {
