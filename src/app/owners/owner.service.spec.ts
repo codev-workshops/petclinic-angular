@@ -16,8 +16,6 @@
  *
  */
 
-/* tslint:disable:no-unused-variable */
-
 /**
  * @author Vitaliy Fedoriv
  */
@@ -30,7 +28,6 @@ import {
 import { TestBed } from '@angular/core/testing';
 import {
   HttpClient,
-  HttpErrorResponse,
   HttpResponse,
 } from '@angular/common/http';
 
@@ -39,13 +36,11 @@ import { HttpErrorHandler } from '../error.service';
 import { OwnerService } from './owner.service';
 import { Owner } from './owner';
 import { Type } from '@angular/core';
-import { defer } from 'rxjs';
 
 describe('OwnerService', () => {
   let httpTestingController: HttpTestingController;
   let ownerService: OwnerService;
   let expectedOwners: Owner[];
-  let httpClientSpy: { get: jasmine.Spy };
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -60,7 +55,6 @@ describe('OwnerService', () => {
     ] as Owner[];
     // Inject the http, test controller, and service-under-test
     // as they will be referenced by each test.
-    httpClientSpy = jasmine.createSpyObj('HttpClient', ['get']);
     let httpClient = TestBed.inject(HttpClient);
     httpTestingController = TestBed.inject<HttpTestingController>(
       HttpTestingController as Type<HttpTestingController>
@@ -76,14 +70,14 @@ describe('OwnerService', () => {
   it('should return expected owners (called once)', () => {
     ownerService
       .getOwners()
-      .subscribe(
-        (owners) =>
+      .subscribe({
+        next: (owners) =>
           expect(owners).toEqual(
             expectedOwners,
             'should return expected owners'
           ),
-        fail
-      );
+        error: fail
+      });
 
     // OwnerService should have made one request to GET owners from expected URL
     const req = httpTestingController.expectOne(ownerService.entityUrl);
@@ -119,10 +113,10 @@ describe('OwnerService', () => {
 
     ownerService
       .addOwner(owner)
-      .subscribe(
-        (data) => expect(data).toEqual(owner, 'should return new owner'),
-        fail
-      );
+      .subscribe({
+        next: (data) => expect(data).toEqual(owner, 'should return new owner'),
+        error: fail
+      });
 
     const req = httpTestingController.expectOne(ownerService.entityUrl);
     expect(req.request.method).toEqual('POST');
@@ -150,7 +144,10 @@ describe('OwnerService', () => {
 
     ownerService
       .updateOwner(owner.id.toString(), owner)
-      .subscribe((data) => expect(data).toEqual(owner, 'updated owner'), fail);
+      .subscribe({
+        next: (data) => expect(data).toEqual(owner, 'updated owner'),
+        error: fail
+      });
 
     const req = httpTestingController.expectOne(ownerService.entityUrl + '/'+owner.id);
     expect(req.request.method).toEqual('PUT');
@@ -171,29 +168,22 @@ describe('OwnerService', () => {
     expect(req.request.body).toEqual(null);
   });
 
-  it('search for delete Owner', () => {
+  it('should propagate a 404 error when getting an owner by id', () => {
+    let actualError: unknown;
 
-    const errorResponse = new HttpErrorResponse({
-      error: '404 error',
-      status: 404,
-      statusText: 'Not Found'
+    ownerService.getOwnerById(1).subscribe({
+      next: () => fail('Should have failed with 404 error'),
+      error: (error: unknown) => (actualError = error),
     });
 
-    httpClientSpy.get.and.returnValue(asyncError(errorResponse));
-
-    ownerService.getOwnerById(1).subscribe((owners) => {
-      fail('Should have failed with 404 error'),
-      (error: HttpErrorResponse) => {
-        expect(error.status).toEqual(404);
-        expect(error.error).toContain('404 error');
-      }});
-
-      const req = httpTestingController.expectOne(
-        { method: 'GET', url:ownerService.entityUrl + '/1' });
-
+    const req = httpTestingController.expectOne({
+      method: 'GET',
+      url: ownerService.entityUrl + '/1',
     });
+    req.flush('404 error', { status: 404, statusText: 'Not Found' });
+
+    expect(actualError).toEqual(
+      'server returned code 404 with body "404 error"'
+    );
+  });
 });
-
-export function asyncError<T>(errorObject: any) {
-  return defer(() => Promise.reject(errorObject));
-}
