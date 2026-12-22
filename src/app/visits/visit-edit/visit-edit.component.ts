@@ -28,7 +28,7 @@ import {PetType} from '../../pettypes/pettype';
 import {VisitService} from '../visit.service';
 import {ActivatedRoute, Router} from '@angular/router';
 
-import * as moment from 'moment';
+import {formatDate} from '@angular/common';
 import {OwnerService} from '../../owners/owner.service';
 import {PetService} from '../../pets/pet.service';
 
@@ -80,7 +80,7 @@ export class VisitEditComponent implements OnInit {
     visit.pet = this.currentPet;
 
     // format output from datepicker to short string yyyy-mm-dd format (rfc3339)
-    visit.date = moment(visit.date).format('YYYY-MM-DD');
+    visit.date = formatDate(visit.date, 'yyyy-MM-dd', 'en-US');
 
     this.visitService.updateVisit(visit.id.toString(), visit).subscribe(
       res => this.gotoOwnerDetail(),

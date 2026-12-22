@@ -30,7 +30,7 @@ import {PetTypeService} from '../../pettypes/pettype.service';
 import {PetService} from '../pet.service';
 import {OwnerService} from '../../owners/owner.service';
 
-import * as moment from 'moment';
+import {formatDate} from '@angular/common';
 
 @Component({
   selector: 'app-pet-add',
@@ -70,7 +70,7 @@ export class PetAddComponent implements OnInit {
     pet.id = null;
     pet.owner = this.currentOwner;
     // format output from datepicker to short string yyyy-mm-dd format (rfc3339)
-    pet.birthDate = moment(pet.birthDate).format('YYYY-MM-DD');
+    pet.birthDate = formatDate(pet.birthDate, 'yyyy-MM-dd', 'en-US');
     this.petService.addPet(pet).subscribe(
       newPet => {
         this.pet = newPet;

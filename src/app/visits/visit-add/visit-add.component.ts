@@ -29,7 +29,7 @@ import {Pet} from '../../pets/pet';
 import {PetType} from '../../pettypes/pettype';
 import {Owner} from '../../owners/owner';
 
-import * as moment from 'moment';
+import {formatDate} from '@angular/common';
 import {OwnerService} from '../../owners/owner.service';
 
 @Component({
@@ -80,7 +80,7 @@ export class VisitAddComponent implements OnInit {
     const that = this;
 
     // format output from datepicker to short string yyyy-mm-dd format (rfc3339)
-    visit.date = moment(visit.date).format('YYYY-MM-DD');
+    visit.date = formatDate(visit.date, 'yyyy-MM-dd', 'en-US');
 
     this.visitService.addVisit(visit).subscribe(
       newVisit => {
